@@ -1,0 +1,6 @@
+{
+  "name": "Alya & Raka — Undangan Pernikahan Digital",
+  "description": "Undangan pernikahan digital minimalis dan elegan dengan tautan personal WhatsApp, RSVP real-time, buku tamu online, galeri foto, musik latar, hitung mundur, dan peta lokasi interaktif.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

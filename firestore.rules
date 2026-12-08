@@ -1,0 +1,166 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email is string
+        && request.auth.token.email.lower() == 'mainkode4@gmail.com';
+    }
+
+    function isStr(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    // Validation Blueprints
+    function isValidInvitationConfig(data) {
+      return data is map
+        && data.keys().hasAll([
+          'coupleShortName', 'brideName', 'groomName', 'eventDateIso',
+          'galleryImages', 'galleryCaptions', 'defaultVolume', 'isPublic', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'coupleShortName', 'brideName', 'brideParents', 'groomName', 'groomParents',
+          'coverEyebrow', 'coverGuestPrefix', 'coverButtonText',
+          'coupleEyebrow', 'coupleHeading', 'greetingText', 'closingText',
+          'eventDateIso', 'countdownEyebrow', 'countdownHeading',
+          'eventDateDisplay', 'eventTimeDisplay', 'eventCityDisplay',
+          'akadLabel', 'akadTitle', 'akadDate', 'akadTime', 'akadLocation', 'akadNote',
+          'resepsiLabel', 'resepsiTitle', 'resepsiDate', 'resepsiTime', 'resepsiLocation', 'resepsiNote',
+          'venueSearchQuery', 'venueDisplayName', 'venueDisplayAddress',
+          'coverImageUrl', 'heroImageUrl', 'coupleImageUrl', 'akadImageUrl', 'resepsiImageUrl',
+          'galleryHeading', 'galleryImages', 'galleryCaptions',
+          'whatsappTemplate', 'musicEnabled', 'defaultVolume',
+          'showGallery', 'showMap', 'showRsvp', 'showGuestbook',
+          'isPublic', 'updatedAt'
+        ])
+        && isStr(data.coupleShortName, 1, 80)
+        && isStr(data.brideName, 1, 120)
+        && isStr(data.groomName, 1, 120)
+        && isStr(data.eventDateIso, 4, 50)
+        && data.galleryImages is list && data.galleryImages.size() <= 6
+        && (data.galleryImages.size() == 0 || isStr(data.galleryImages[0], 1, 90000))
+        && data.galleryCaptions is list && data.galleryCaptions.size() <= 6
+        && (data.galleryCaptions.size() == 0 || isStr(data.galleryCaptions[0], 0, 120))
+        && data.defaultVolume is number && data.defaultVolume >= 0 && data.defaultVolume <= 100
+        && data.musicEnabled is bool
+        && data.showGallery is bool
+        && data.showMap is bool
+        && data.showRsvp is bool
+        && data.showGuestbook is bool
+        && data.isPublic is bool
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRsvp(data) {
+      return data.keys().hasAll([
+          'guestName', 'attendanceStatus', 'guestCount',
+          'session', 'note', 'isPublic', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'guestName', 'attendanceStatus', 'guestCount',
+          'session', 'note', 'isPublic', 'createdAt'
+        ])
+        && data.guestName is string
+        && data.guestName.size() >= 2 && data.guestName.size() <= 80
+        && data.attendanceStatus is string
+        && data.attendanceStatus in ['hadir', 'tidak_hadir', 'ragu']
+        && data.guestCount is int
+        && data.guestCount >= 0 && data.guestCount <= 5
+        && (data.attendanceStatus != 'tidak_hadir' || data.guestCount == 0)
+        && data.session is string
+        && data.session in ['akad', 'resepsi', 'keduanya']
+        && data.note is string
+        && data.note.size() <= 240
+        && data.isPublic is bool
+        && data.createdAt is timestamp;
+    }
+
+    function isValidGuestWish(data) {
+      return data.keys().hasAll([
+          'guestName', 'message', 'attendanceBadge', 'isPublic', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'guestName', 'message', 'attendanceBadge', 'isPublic', 'createdAt'
+        ])
+        && data.guestName is string
+        && data.guestName.size() >= 2 && data.guestName.size() <= 80
+        && data.message is string
+        && data.message.size() >= 2 && data.message.size() <= 500
+        && data.attendanceBadge is string
+        && data.attendanceBadge in ['hadir', 'tidak_hadir', 'doa_terbaik']
+        && data.isPublic is bool
+        && data.createdAt is timestamp;
+    }
+
+    // Invitation settings (publicly readable, editable only by verified admin)
+    match /invitation_config/{configId} {
+      allow get: if isValidId(configId) && (resource == null || existing().isPublic == true || isAdmin());
+      allow list: if existing().isPublic == true || isAdmin();
+      allow create, update: if isAdmin()
+        && isValidId(configId)
+        && isValidInvitationConfig(incoming())
+        && incoming().isPublic == true
+        && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(configId);
+    }
+
+    // Real-time RSVPs (no login required for guests; strict schema & create-only for guests)
+    match /rsvps/{rsvpId} {
+      allow get: if isValidId(rsvpId) && (existing().isPublic == true || isAdmin());
+      allow list: if existing().isPublic == true || isAdmin();
+
+      allow create: if isValidId(rsvpId)
+        && isValidRsvp(incoming())
+        && incoming().isPublic == true
+        && incoming().createdAt == request.time;
+
+      allow update: if isAdmin()
+        && isValidId(rsvpId)
+        && isValidRsvp(incoming())
+        && incoming().createdAt == existing().createdAt;
+
+      allow delete: if isAdmin() && isValidId(rsvpId);
+    }
+
+    // Online Guestbook Wishes (no login required for guests; strict schema & create-only for guests)
+    match /guestbook/{wishId} {
+      allow get: if isValidId(wishId) && (existing().isPublic == true || isAdmin());
+      allow list: if existing().isPublic == true || isAdmin();
+
+      allow create: if isValidId(wishId)
+        && isValidGuestWish(incoming())
+        && incoming().isPublic == true
+        && incoming().createdAt == request.time;
+
+      allow update: if isAdmin()
+        && isValidId(wishId)
+        && isValidGuestWish(incoming())
+        && incoming().createdAt == existing().createdAt;
+
+      allow delete: if isAdmin() && isValidId(wishId);
+    }
+  }
+}

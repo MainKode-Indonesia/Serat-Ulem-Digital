@@ -1,0 +1,449 @@
+{
+  "entities": {
+    "InvitationConfig": {
+      "title": "InvitationConfig",
+      "description": "Comprehensive public wedding invitation configuration managed via /admin.",
+      "type": "object",
+      "properties": {
+        "coupleShortName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "description": "Short display title for the couple (e.g. Alya & Raka)."
+        },
+        "brideName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Full name of the bride."
+        },
+        "brideParents": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 180,
+          "description": "Bride parent details and city."
+        },
+        "groomName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Full name of the groom."
+        },
+        "groomParents": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 180,
+          "description": "Groom parent details and city."
+        },
+        "coverEyebrow": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "description": "Eyebrow label shown on the invitation cover."
+        },
+        "coverGuestPrefix": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Salutation prefix above the guest name on the cover."
+        },
+        "coverButtonText": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40,
+          "description": "Label on the cover open button."
+        },
+        "coupleEyebrow": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "description": "Eyebrow text above couple profile heading."
+        },
+        "coupleHeading": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Heading for the couple profile section."
+        },
+        "greetingText": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 400,
+          "description": "Opening invitation message."
+        },
+        "closingText": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 300,
+          "description": "Closing message shown in the footer."
+        },
+        "eventDateIso": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 40,
+          "description": "ISO 8601 target date-time for the countdown."
+        },
+        "countdownEyebrow": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "description": "Eyebrow text in the countdown section."
+        },
+        "countdownHeading": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Heading text in the countdown section."
+        },
+        "eventDateDisplay": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 80,
+          "description": "Formatted display date."
+        },
+        "eventTimeDisplay": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 60,
+          "description": "Formatted display event time range."
+        },
+        "eventCityDisplay": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "City or district label."
+        },
+        "akadLabel": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "description": "Small label above Akad title."
+        },
+        "akadTitle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Akad ceremony title."
+        },
+        "akadDate": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 80,
+          "description": "Akad ceremony date."
+        },
+        "akadTime": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 60,
+          "description": "Akad ceremony time."
+        },
+        "akadLocation": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160,
+          "description": "Akad venue room and address label."
+        },
+        "akadNote": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 240,
+          "description": "Additional notes for Akad."
+        },
+        "resepsiLabel": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "description": "Small label above reception title."
+        },
+        "resepsiTitle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Reception title."
+        },
+        "resepsiDate": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 80,
+          "description": "Reception date."
+        },
+        "resepsiTime": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 60,
+          "description": "Reception time."
+        },
+        "resepsiLocation": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160,
+          "description": "Reception venue room and address label."
+        },
+        "resepsiNote": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 240,
+          "description": "Additional notes for reception."
+        },
+        "venueSearchQuery": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160,
+          "description": "Google Maps search query for the venue."
+        },
+        "venueDisplayName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Display name for the venue."
+        },
+        "venueDisplayAddress": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 240,
+          "description": "Fallback or custom display address for the venue."
+        },
+        "coverImageUrl": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 90000,
+          "description": "Cover photo URL or compressed data URL."
+        },
+        "heroImageUrl": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 90000,
+          "description": "Hero photo URL or compressed data URL."
+        },
+        "coupleImageUrl": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 90000,
+          "description": "Couple portrait photo URL or compressed data URL."
+        },
+        "akadImageUrl": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 90000,
+          "description": "Akad ceremony photo URL or compressed data URL."
+        },
+        "resepsiImageUrl": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 90000,
+          "description": "Reception photo URL or compressed data URL."
+        },
+        "galleryHeading": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Heading for the photo gallery section."
+        },
+        "galleryImages": {
+          "type": "array",
+          "description": "List of gallery image URLs (up to 6)."
+        },
+        "galleryCaptions": {
+          "type": "array",
+          "description": "List of gallery captions matching galleryImages."
+        },
+        "whatsappTemplate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 1500,
+          "description": "WhatsApp invitation message template supporting {nama}, {mempelai}, {tanggal}, {waktu}, {lokasi}, {link}."
+        },
+        "musicEnabled": {
+          "type": "boolean",
+          "description": "Whether background music control is enabled."
+        },
+        "defaultVolume": {
+          "type": "integer",
+          "description": "Default background music volume (0 to 100)."
+        },
+        "showGallery": {
+          "type": "boolean",
+          "description": "Show or hide photo gallery section."
+        },
+        "showMap": {
+          "type": "boolean",
+          "description": "Show or hide interactive Google Maps section."
+        },
+        "showRsvp": {
+          "type": "boolean",
+          "description": "Show or hide RSVP form."
+        },
+        "showGuestbook": {
+          "type": "boolean",
+          "description": "Show or hide online guestbook."
+        },
+        "isPublic": {
+          "type": "boolean",
+          "description": "Public visibility flag."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "coupleShortName",
+        "brideName",
+        "brideParents",
+        "groomName",
+        "groomParents",
+        "coverEyebrow",
+        "coverGuestPrefix",
+        "coverButtonText",
+        "coupleEyebrow",
+        "coupleHeading",
+        "greetingText",
+        "closingText",
+        "eventDateIso",
+        "countdownEyebrow",
+        "countdownHeading",
+        "eventDateDisplay",
+        "eventTimeDisplay",
+        "eventCityDisplay",
+        "akadLabel",
+        "akadTitle",
+        "akadDate",
+        "akadTime",
+        "akadLocation",
+        "akadNote",
+        "resepsiLabel",
+        "resepsiTitle",
+        "resepsiDate",
+        "resepsiTime",
+        "resepsiLocation",
+        "resepsiNote",
+        "venueSearchQuery",
+        "venueDisplayName",
+        "venueDisplayAddress",
+        "coverImageUrl",
+        "heroImageUrl",
+        "coupleImageUrl",
+        "akadImageUrl",
+        "resepsiImageUrl",
+        "galleryHeading",
+        "galleryImages",
+        "galleryCaptions",
+        "whatsappTemplate",
+        "musicEnabled",
+        "defaultVolume",
+        "showGallery",
+        "showMap",
+        "showRsvp",
+        "showGuestbook",
+        "isPublic",
+        "updatedAt"
+      ]
+    },
+    "RsvpEntry": {
+      "title": "RsvpEntry",
+      "description": "Real-time guest attendance confirmation without login or PII.",
+      "type": "object",
+      "properties": {
+        "guestName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Display name of the invited guest."
+        },
+        "attendanceStatus": {
+          "type": "string",
+          "enum": ["hadir", "tidak_hadir", "ragu"],
+          "description": "Attendance confirmation status."
+        },
+        "guestCount": {
+          "type": "integer",
+          "description": "Number of attending guests (0 to 5)."
+        },
+        "session": {
+          "type": "string",
+          "enum": ["akad", "resepsi", "keduanya"],
+          "description": "Selected ceremony session."
+        },
+        "note": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 240,
+          "description": "Optional arrival or short message note."
+        },
+        "isPublic": {
+          "type": "boolean",
+          "description": "Whether the non-PII attendance summary is visible in the live RSVP feed."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        }
+      },
+      "required": [
+        "guestName",
+        "attendanceStatus",
+        "guestCount",
+        "session",
+        "note",
+        "isPublic",
+        "createdAt"
+      ]
+    },
+    "GuestWish": {
+      "title": "GuestWish",
+      "description": "Online guestbook congratulatory message without login or PII.",
+      "type": "object",
+      "properties": {
+        "guestName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Display name of the guest."
+        },
+        "message": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 500,
+          "description": "Congratulatory message text."
+        },
+        "attendanceBadge": {
+          "type": "string",
+          "enum": ["hadir", "tidak_hadir", "doa_terbaik"],
+          "description": "Short attendance label shown on the wish card."
+        },
+        "isPublic": {
+          "type": "boolean",
+          "description": "Visibility flag for public guestbook listing."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        }
+      },
+      "required": [
+        "guestName",
+        "message",
+        "attendanceBadge",
+        "isPublic",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/invitation_config/{configId}": {
+      "schema": { "$ref": "#/entities/InvitationConfig" },
+      "description": "Public invitation settings editable only by admin."
+    },
+    "/rsvps/{rsvpId}": {
+      "schema": { "$ref": "#/entities/RsvpEntry" },
+      "description": "Real-time public RSVP entries without PII."
+    },
+    "/guestbook/{wishId}": {
+      "schema": { "$ref": "#/entities/GuestWish" },
+      "description": "Public online guestbook wishes."
+    }
+  }
+}
