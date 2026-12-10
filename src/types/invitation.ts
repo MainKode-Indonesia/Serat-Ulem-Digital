@@ -1,3 +1,10 @@
+export interface LoveStoryMilestone {
+  period: string;
+  title: string;
+  location: string;
+  story: string;
+}
+
 export interface InvitationConfig {
   coupleShortName: string;
   brideName: string;
@@ -40,9 +47,13 @@ export interface InvitationConfig {
   galleryHeading: string;
   galleryImages: string[];
   galleryCaptions: string[];
+  loveStoryEyebrow: string;
+  loveStoryHeading: string;
+  loveStoryItems: LoveStoryMilestone[];
   whatsappTemplate: string;
   musicEnabled: boolean;
   defaultVolume: number;
+  showLoveStory: boolean;
   showGallery: boolean;
   showMap: boolean;
   showRsvp: boolean;
@@ -144,9 +155,42 @@ export const DEFAULT_INVITATION_CONFIG: InvitationConfig = {
     'Kalpika Kencana Ing Kain Parang Sogan',
     'Krobongan Gebyok Pahargyan Ageng',
   ],
+  loveStoryEyebrow: 'Babad Katresnan · Carita Tresna',
+  loveStoryHeading: 'Perjalanan Cinta Sang Raja & Ratu',
+  loveStoryItems: [
+    {
+      period: 'Oktober 2021',
+      title: 'Patemon Sepisan · Awal Berjumpa',
+      location: 'Kampus Bulaksumur, Yogyakarta',
+      story:
+        'Takdir mempertemukan kami di bawah rindangnya pepohonan Yogyakarta dalam sebuah proyek pelestarian arsitektur Jawa. Dari sapaan sederhana dan diskusi senja, tumbuh benih kekaguman yang perlahan menjadi kehangatan hati.',
+    },
+    {
+      period: 'Juni 2023',
+      title: 'Ngrakit Tresna · Meneguhkan Komitmen',
+      location: 'Keraton Surakarta & Ngayogyakarta',
+      story:
+        'Melewati jarak, waktu, dan beragam musim kehidupan bersama, kami belajar tentang kesabaran, saling menjaga kehormatan, serta menyatukan visi untuk membangun rumah tangga yang tenteram.',
+    },
+    {
+      period: 'Agustus 2026',
+      title: 'Srah-Srahan & Paningset · Ikatan Keluarga',
+      location: 'Pendopo Ndalem Kusumaningrum',
+      story:
+        'Di hadapan kedua orang tua dan sesepuh keluarga besar, cincin pengikat disematkan sebagai tanda kesungguhan niat suci menyatukan dua trah dalam restu dan doa.',
+    },
+    {
+      period: 'Desember 2026',
+      title: 'Pawiwahan Agung · Menuju Pelaminan',
+      location: 'Pendopo Agung Royal Ambarrukmo',
+      story:
+        'Kini tibalah saat yang kami nanti: mengucap janji suci di hadapan Ilahi, duduk bersanding bagaikan Raja dan Ratu sehari, dan melangkah bersama menuju babak kehidupan baru.',
+    },
+  ],
   whatsappTemplate: DEFAULT_WHATSAPP_TEMPLATE,
   musicEnabled: true,
   defaultVolume: 45,
+  showLoveStory: true,
   showGallery: true,
   showMap: true,
   showRsvp: true,

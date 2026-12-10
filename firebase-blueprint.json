@@ -247,6 +247,22 @@
           "type": "array",
           "description": "List of gallery captions matching galleryImages."
         },
+        "loveStoryEyebrow": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 80,
+          "description": "Eyebrow label for the Love Story timeline section."
+        },
+        "loveStoryHeading": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Heading for the Love Story timeline section."
+        },
+        "loveStoryItems": {
+          "type": "array",
+          "description": "Chronological list of up to 6 Love Story milestones (period, title, location, story)."
+        },
         "whatsappTemplate": {
           "type": "string",
           "minLength": 10,
@@ -260,6 +276,10 @@
         "defaultVolume": {
           "type": "integer",
           "description": "Default background music volume (0 to 100)."
+        },
+        "showLoveStory": {
+          "type": "boolean",
+          "description": "Show or hide Love Story timeline section."
         },
         "showGallery": {
           "type": "boolean",

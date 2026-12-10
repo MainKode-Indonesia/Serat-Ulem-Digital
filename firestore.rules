@@ -52,8 +52,9 @@ service cloud.firestore {
           'venueSearchQuery', 'venueDisplayName', 'venueDisplayAddress',
           'coverImageUrl', 'heroImageUrl', 'coupleImageUrl', 'akadImageUrl', 'resepsiImageUrl',
           'galleryHeading', 'galleryImages', 'galleryCaptions',
+          'loveStoryEyebrow', 'loveStoryHeading', 'loveStoryItems',
           'whatsappTemplate', 'musicEnabled', 'defaultVolume',
-          'showGallery', 'showMap', 'showRsvp', 'showGuestbook',
+          'showLoveStory', 'showGallery', 'showMap', 'showRsvp', 'showGuestbook',
           'isPublic', 'updatedAt'
         ])
         && isStr(data.coupleShortName, 1, 80)
@@ -64,6 +65,11 @@ service cloud.firestore {
         && (data.galleryImages.size() == 0 || isStr(data.galleryImages[0], 1, 90000))
         && data.galleryCaptions is list && data.galleryCaptions.size() <= 6
         && (data.galleryCaptions.size() == 0 || isStr(data.galleryCaptions[0], 0, 120))
+        && (!('loveStoryItems' in data) || (
+          data.loveStoryItems is list && data.loveStoryItems.size() <= 6
+          && (data.loveStoryItems.size() == 0 || data.loveStoryItems[0] is map)
+        ))
+        && (!('showLoveStory' in data) || data.showLoveStory is bool)
         && data.defaultVolume is number && data.defaultVolume >= 0 && data.defaultVolume <= 100
         && data.musicEnabled is bool
         && data.showGallery is bool

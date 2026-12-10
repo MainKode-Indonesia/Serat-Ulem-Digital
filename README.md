@@ -10,6 +10,7 @@ Aplikasi **undangan pernikahan digital bernuansa Adat Jawa Keraton (*Raja & Ratu
 - **Personalisasi Nama Tamu Otomatis**: Membaca parameter URL (`?to=`, `?tamu=`, atau `?guest=`) untuk menyapa setiap penerima secara khusus pada tirai sampul, beranda, hingga footer—tanpa bilah navigasi atau tombol bagikan agar privasi undangan terjaga.
 - **Estetika Adat Jawa Keraton**: Palet warna *Royal Parchment* & *Sogan Velvet* dengan aksen emas, ornamen SVG khusus (*Gunungan*, *Mahkota Keraton*, *Ukiran Sudut*, dan *Batik Kawung*), tipografi klasik `Cinzel` + `Lora`, serta koreografi animasi halus berbasis `motion`.
 - **Hitung Mundur Acara Real-Time**: Menghitung hari, jam, menit, dan detik menuju prosesi suci dengan pembaruan setiap detik.
+- **Perjalanan Cinta (Love Story Timeline)**: Linimasa bernuansa keraton yang menceritakan kisah pasangan dari awal berjumpa, menjalin kasih, lamaran, hingga menuju pelaminan.
 - **Rangkaian Acara & Foto Khusus**: Menampilkan detail jadwal **Akad Nikah / Panggih** dan **Resepsi Adat Jawa** lengkap dengan foto terpisah, waktu, tempat, serta catatan busana.
 - **Galeri Momen & Lightbox**: Kisi foto berbingkai emas dengan pratinjau layar penuh (*lightbox*) dan keterangan momen.
 - **Peta Lokasi Interaktif & Rute**: Terintegrasi dengan Google Maps API untuk menampilkan penanda lokasi acara beserta petunjuk rute langsung dari lokasi tamu.
@@ -19,11 +20,12 @@ Aplikasi **undangan pernikahan digital bernuansa Adat Jawa Keraton (*Raja & Ratu
 ### 2. Pusat Kontrol Pengelola (`/admin`)
 Dilindungi oleh autentikasi **Google Sign-In** yang diverifikasi oleh aturan keamanan Firestore:
 - **Identitas & Teks Lengkap**: Mengubah nama mempelai, keterangan orang tua, kata sambutan, sapaan sampul, hingga kalimat penutup.
+- **Editor Perjalanan Cinta (Kisah Cinta)**: Menambah, menyunting, mengurutkan ulang, atau menghapus hingga 6 babak linimasa kisah cinta lengkap dengan tahun, judul babak, lokasi, dan cerita.
 - **Jadwal & Peta Acara**: Mengatur tanggal hitung mundur, informasi Akad & Resepsi, serta kueri pencarian dan alamat Google Maps.
 - **Manajemen Foto & Galeri**: Mengganti seluruh 5 foto utama (Sampul, Beranda, Profil Mempelai, Akad, Resepsi) dan hingga 6 foto galeri melalui unggahan terkompresi otomatis atau URL gambar, lengkap dengan indikator kapasitas dokumen.
 - **Pembuat Tautan WhatsApp (Satuan & Massal)**: Membuat tautan unik personal beserta template pesan WhatsApp yang dapat disunting dan langsung dikirim.
-- **Moderasi Tamu & Kontrol Fitur**: Mengaktifkan/menonaktifkan bagian tertentu (Galeri, Peta, RSVP, Buku Tamu, Musik), mengatur volume awal, memfilter daftar RSVP, mengunduh rekap **CSV**, serta menghapus entri RSVP/ucapan.
-- **Sinkronisasi Langsung**: Setiap perubahan tersimpan ke Cloud Firestore dan langsung memperbarui tampilan undangan tamu.
+- **Moderasi Tamu & Kontrol Fitur**: Mengaktifkan/menonaktifkan bagian tertentu (Perjalanan Cinta, Galeri, Peta, RSVP, Buku Tamu, Musik), mengatur volume awal, memfilter daftar RSVP, mengunduh rekap **CSV**, serta menghapus entri RSVP/ucapan.
+- **Sinkronisasi Langsung**: Setiap perubahan tersimpan ke Cloud Firestore dengan verifikasi token & server serta langsung memperbarui tampilan undangan tamu.
 
 ---
 
@@ -58,7 +60,8 @@ Dilindungi oleh autentikasi **Google Sign-In** yang diverifikasi oleh aturan kea
 │   │   ├── JavaneseOrnaments.tsx  # Ornamen SVG Gunungan, Mahkota, Kawung
 │   │   ├── LocationMapSection.tsx # Peta interaktif Google Maps & rute
 │   │   ├── RoyalMotion.tsx        # Komponen transisi gerak halus
-│   │   └── RsvpGuestbookSection.tsx # Form RSVP & buku tamu real-time
+│   │   ├── RsvpGuestbookSection.tsx # Form RSVP & buku tamu real-time
+│   │   └── StoryTimelineSection.tsx # Linimasa Perjalanan Cinta (Love Story)
 │   ├── types/
 │   │   └── invitation.ts          # Tipe konfigurasi, preset, kompresor gambar
 │   ├── utils/
@@ -78,7 +81,7 @@ Dilindungi oleh autentikasi **Google Sign-In** yang diverifikasi oleh aturan kea
 ## Keamanan & Skema Data Firestore
 
 Aturan keamanan pada `firestore.rules` memastikan:
-1. **`invitation_config/{configId}`**: Dapat dibaca secara publik untuk menampilkan undangan, namun **hanya dapat dibuat/diubah/dihapus oleh akun admin terverifikasi** (`request.auth.token.email_verified == true`) dengan validasi tipe data, batas array galeri, dan stempel waktu server.
+1. **`invitation_config/{configId}`**: Dapat dibaca secara publik untuk menampilkan undangan, namun **hanya dapat dibuat/diubah/dihapus oleh akun admin terverifikasi** (`request.auth.token.email_verified == true`) dengan validasi tipe data, batas array galeri & kisah cinta (maks. 6), dan stempel waktu server.
 2. **`rsvps/{rsvpId}` & `guestbook/{wishId}`**: Tamu dapat mengirimkan konfirmasi kehadiran dan ucapan tanpa login dengan validasi ketat panjang karakter, rentang jumlah tamu (`0–5`), dan pencegahan *shadow fields*. Pengubahan maupun penghapusan hanya diizinkan untuk admin.
 
 ---
@@ -124,7 +127,7 @@ Aturan keamanan pada `firestore.rules` memastikan:
 ## Panduan Singkat Penggunaan `/admin`
 
 1. Buka alamat `/admin` pada browser dan masuk menggunakan akun Google admin terdaftar.
-2. Sesuaikan nama mempelai, teks sampul, jadwal Akad & Resepsi, serta alamat peta lokasi pada tab **Mempelai & Teks** dan **Akad, Resepsi & Peta**.
+2. Sesuaikan nama mempelai, teks sampul, linimasa perjalanan cinta, jadwal Akad & Resepsi, serta alamat peta lokasi pada tab **Mempelai & Teks**, **Kisah Cinta**, dan **Akad, Resepsi & Peta**.
 3. Perbarui foto utama maupun galeri momen melalui tab **Semua Foto & Galeri**, lalu klik **Simpan Semua Perubahan**.
 4. Gunakan tab **Pembuatan Link WA** untuk menghasilkan tautan personal (satuan atau massal) dan menyebarkan undangan langsung ke WhatsApp tamu.
 5. Pantau rekap konfirmasi kehadiran, unduh data CSV, atau kelola visibilitas fitur pada tab **Tamu & Fitur**.

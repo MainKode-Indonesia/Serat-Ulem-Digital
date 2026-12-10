@@ -14,6 +14,8 @@ import {
   where,
 } from 'firebase/firestore';
 import {
+  ArrowDown,
+  ArrowUp,
   Check,
   CheckCircle2,
   Copy,
@@ -41,6 +43,7 @@ import {
   DEFAULT_INVITATION_CONFIG,
   DEFAULT_WHATSAPP_TEMPLATE,
   InvitationConfig,
+  LoveStoryMilestone,
   PRESET_STUDIO_PHOTOS,
   compressImageToDataUrl,
   formatWhatsappInviteMessage,
@@ -48,7 +51,7 @@ import {
 
 const ADMIN_EMAIL = 'mainkode4@gmail.com';
 
-type AdminTab = 'mempelai' | 'acara' | 'foto' | 'tautan' | 'tamu';
+type AdminTab = 'mempelai' | 'kisah' | 'acara' | 'foto' | 'tautan' | 'tamu';
 type LinkMode = 'single' | 'bulk';
 type RsvpFilter = 'all' | 'hadir' | 'ragu' | 'tidak_hadir';
 
@@ -313,6 +316,16 @@ export const AdminPage: React.FC<AdminPageProps> = ({
       (_, i) => (form.galleryCaptions[i] || `Momen ${i + 1}`).trim().slice(0, 100)
     );
 
+    const sanitizedLoveStoryItems: LoveStoryMilestone[] = (form.loveStoryItems || [])
+      .slice(0, 6)
+      .map((item) => ({
+        period: (item?.period || '').trim().slice(0, 60),
+        title: (item?.title || '').trim().slice(0, 100),
+        location: (item?.location || '').trim().slice(0, 100),
+        story: (item?.story || '').trim().slice(0, 600),
+      }))
+      .filter((item) => item.title.length > 0 || item.story.length > 0);
+
     const clampVol = Math.max(
       0,
       Math.min(100, Math.round(Number(form.defaultVolume) || 0))
@@ -405,10 +418,16 @@ export const AdminPage: React.FC<AdminPageProps> = ({
         DEFAULT_INVITATION_CONFIG.galleryHeading,
       galleryImages: sanitizedGalleryImages,
       galleryCaptions: sanitizedGalleryCaptions,
+      loveStoryEyebrow: (form.loveStoryEyebrow || '').trim().slice(0, 80),
+      loveStoryHeading:
+        (form.loveStoryHeading || '').trim().slice(0, 100) ||
+        DEFAULT_INVITATION_CONFIG.loveStoryHeading,
+      loveStoryItems: sanitizedLoveStoryItems,
       whatsappTemplate:
         form.whatsappTemplate.trim().slice(0, 1500) || DEFAULT_WHATSAPP_TEMPLATE,
       musicEnabled: Boolean(form.musicEnabled),
       defaultVolume: clampVol,
+      showLoveStory: Boolean(form.showLoveStory),
       showGallery: Boolean(form.showGallery),
       showMap: Boolean(form.showMap),
       showRsvp: Boolean(form.showRsvp),
@@ -696,6 +715,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
           {(
             [
               { id: 'mempelai', label: 'Mempelai & Teks' },
+              { id: 'kisah', label: 'Kisah Cinta' },
               { id: 'acara', label: 'Akad, Resepsi & Peta' },
               { id: 'foto', label: 'Semua Foto & Galeri' },
               { id: 'tautan', label: 'Pembuatan Link WA' },
@@ -722,7 +742,10 @@ export const AdminPage: React.FC<AdminPageProps> = ({
         </div>
 
         {/* Tabs with Configuration Form */}
-        {(activeTab === 'mempelai' || activeTab === 'acara' || activeTab === 'foto') && (
+        {(activeTab === 'mempelai' ||
+          activeTab === 'kisah' ||
+          activeTab === 'acara' ||
+          activeTab === 'foto') && (
           <form onSubmit={handleSaveForm} className="space-y-6">
             {activeTab === 'mempelai' && (
               <>
@@ -898,6 +921,199 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                   </div>
                 </div>
               </>
+            )}
+
+            {activeTab === 'kisah' && (
+              <div className="bg-[#FFFBF4] border border-[#B8893A]/45 rounded-2xl p-6 sm:p-8 space-y-6">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                  <div>
+                    <h2 className="font-serif text-2xl text-[#21150E]">
+                      Perjalanan Cinta (Love Story Timeline)
+                    </h2>
+                    <p className="text-xs text-[#5A4434] mt-1">
+                      Susun hingga 6 babak kisah dari awal mula berjumpa hingga menuju pelaminan.
+                    </p>
+                  </div>
+                  {(form.loveStoryItems || []).length < 6 && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updateField('loveStoryItems', [
+                          ...(form.loveStoryItems || []),
+                          {
+                            period: '2026',
+                            title: `Babak ${(form.loveStoryItems || []).length + 1}`,
+                            location: 'Yogyakarta',
+                            story: '',
+                          },
+                        ])
+                      }
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] border border-[#B8893A]/40 bg-[#F7F1E5] hover:bg-[#EFE5D3] rounded-lg text-xs font-medium cursor-pointer whitespace-nowrap w-fit"
+                    >
+                      <Plus className="w-3.5 h-3.5 text-[#8A6024]" />
+                      <span>Tambah Babak Kisah</span>
+                    </button>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-medium mb-1.5">
+                      Label Atas Bagian
+                    </label>
+                    <input
+                      type="text"
+                      maxLength={80}
+                      value={form.loveStoryEyebrow}
+                      onChange={(e) => updateField('loveStoryEyebrow', e.target.value)}
+                      className="w-full px-4 py-2.5 min-h-[44px] bg-[#F7F1E5] border border-[#B8893A]/40 rounded-lg text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium mb-1.5">
+                      Judul Bagian Perjalanan Cinta
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      minLength={1}
+                      maxLength={100}
+                      value={form.loveStoryHeading}
+                      onChange={(e) => updateField('loveStoryHeading', e.target.value)}
+                      className="w-full px-4 py-2.5 min-h-[44px] bg-[#F7F1E5] border border-[#B8893A]/40 rounded-lg text-sm"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-4">
+                  {(form.loveStoryItems || []).map((item, idx) => (
+                    <div
+                      key={idx}
+                      className="border border-[#B8893A]/40 rounded-xl p-5 bg-[#F7F1E5] space-y-4"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-serif text-sm font-medium text-[#8A6024] tabular-nums">
+                          Babak {String(idx + 1).padStart(2, '0')}
+                        </span>
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            disabled={idx === 0}
+                            onClick={() => {
+                              const next = [...form.loveStoryItems];
+                              [next[idx - 1], next[idx]] = [next[idx], next[idx - 1]];
+                              updateField('loveStoryItems', next);
+                            }}
+                            aria-label="Naikkan urutan"
+                            className="w-8 h-8 rounded-md border border-[#B8893A]/35 bg-white flex items-center justify-center text-[#5A4434] hover:text-[#21150E] disabled:opacity-40 cursor-pointer"
+                          >
+                            <ArrowUp className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            disabled={idx === form.loveStoryItems.length - 1}
+                            onClick={() => {
+                              const next = [...form.loveStoryItems];
+                              [next[idx + 1], next[idx]] = [next[idx], next[idx + 1]];
+                              updateField('loveStoryItems', next);
+                            }}
+                            aria-label="Turunkan urutan"
+                            className="w-8 h-8 rounded-md border border-[#B8893A]/35 bg-white flex items-center justify-center text-[#5A4434] hover:text-[#21150E] disabled:opacity-40 cursor-pointer"
+                          >
+                            <ArrowDown className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              updateField(
+                                'loveStoryItems',
+                                form.loveStoryItems.filter((_, i) => i !== idx)
+                              )
+                            }
+                            aria-label={`Hapus babak ${idx + 1}`}
+                            className="inline-flex items-center gap-1 px-2.5 h-8 rounded-md border border-red-200 bg-white text-xs text-red-700 hover:bg-red-50 cursor-pointer"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                            <span>Hapus</span>
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                          <label className="block text-[11px] font-medium mb-1">
+                            Tahun / Momen
+                          </label>
+                          <input
+                            type="text"
+                            maxLength={60}
+                            value={item.period}
+                            onChange={(e) => {
+                              const next = [...form.loveStoryItems];
+                              next[idx] = { ...next[idx], period: e.target.value };
+                              updateField('loveStoryItems', next);
+                            }}
+                            placeholder="Contoh: Oktober 2021"
+                            className="w-full px-3.5 py-2 min-h-[40px] bg-white border border-[#B8893A]/35 rounded-lg text-xs"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-medium mb-1">
+                            Judul Babak
+                          </label>
+                          <input
+                            type="text"
+                            maxLength={100}
+                            value={item.title}
+                            onChange={(e) => {
+                              const next = [...form.loveStoryItems];
+                              next[idx] = { ...next[idx], title: e.target.value };
+                              updateField('loveStoryItems', next);
+                            }}
+                            placeholder="Contoh: Awal Berjumpa"
+                            className="w-full px-3.5 py-2 min-h-[40px] bg-white border border-[#B8893A]/35 rounded-lg text-xs"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-medium mb-1">
+                            Tempat / Lokasi
+                          </label>
+                          <input
+                            type="text"
+                            maxLength={100}
+                            value={item.location}
+                            onChange={(e) => {
+                              const next = [...form.loveStoryItems];
+                              next[idx] = { ...next[idx], location: e.target.value };
+                              updateField('loveStoryItems', next);
+                            }}
+                            placeholder="Contoh: Yogyakarta"
+                            className="w-full px-3.5 py-2 min-h-[40px] bg-white border border-[#B8893A]/35 rounded-lg text-xs"
+                          />
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] font-medium mb-1">
+                          Kisah Singkat
+                        </label>
+                        <textarea
+                          rows={2}
+                          maxLength={600}
+                          value={item.story}
+                          onChange={(e) => {
+                            const next = [...form.loveStoryItems];
+                            next[idx] = { ...next[idx], story: e.target.value };
+                            updateField('loveStoryItems', next);
+                          }}
+                          placeholder="Ceritakan momen berkesan pada babak ini..."
+                          className="w-full px-3.5 py-2 bg-white border border-[#B8893A]/35 rounded-lg text-xs leading-relaxed"
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
             )}
 
             {activeTab === 'acara' && (
@@ -1725,6 +1941,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                 {(
                   [
+                    { key: 'showLoveStory', label: 'Tampilkan Perjalanan Cinta' },
                     { key: 'showGallery', label: 'Tampilkan Galeri Foto' },
                     { key: 'showMap', label: 'Tampilkan Peta Lokasi' },
                     { key: 'showRsvp', label: 'Tampilkan Form RSVP' },

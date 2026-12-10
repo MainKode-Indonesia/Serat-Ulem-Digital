@@ -16,6 +16,7 @@ import {
 import { LocationMapSection } from './components/LocationMapSection';
 import { ROYAL_EASE, RoyalFloat, RoyalReveal } from './components/RoyalMotion';
 import { RsvpGuestbookSection } from './components/RsvpGuestbookSection';
+import { StoryTimelineSection } from './components/StoryTimelineSection';
 import { OperationType, db, handleFirestoreError } from './firebase';
 import { DEFAULT_INVITATION_CONFIG, InvitationConfig } from './types/invitation';
 import { weddingAudio } from './utils/audioSynth';
@@ -44,6 +45,9 @@ function mergeConfig(data: Partial<InvitationConfig>): InvitationConfig {
     galleryCaptions: Array.isArray(data.galleryCaptions)
       ? data.galleryCaptions
       : DEFAULT_INVITATION_CONFIG.galleryCaptions,
+    loveStoryItems: Array.isArray(data.loveStoryItems)
+      ? data.loveStoryItems
+      : DEFAULT_INVITATION_CONFIG.loveStoryItems,
   };
 }
 
@@ -506,6 +510,9 @@ export default function App() {
               </div>
             </div>
           </section>
+
+          {/* Love Story Timeline (Perjalanan Cinta) */}
+          <StoryTimelineSection config={config} />
 
           {/* Photo Gallery */}
           <GallerySection config={config} />
